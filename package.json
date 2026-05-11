@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
+    "generate": "nuxt generate",
     "dev": "nuxt dev",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
@@ -19,6 +20,7 @@
     "@iconify-json/simple-icons": "^1.2.80",
     "@nuxt/test-utils": "4.0.3",
     "@nuxt/ui": "^4.7.1",
+    "@types/dom-chromium-ai": "^0.0.16",
     "nuxt": "^4.4.5",
     "tailwindcss": "^4.2.4"
   },

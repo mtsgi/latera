@@ -2,9 +2,9 @@
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
-    '@nuxt/ui',
-    '@nuxt/test-utils'
+    '@nuxt/ui'
   ],
+  ssr: false,
 
   devtools: {
     enabled: true
@@ -12,8 +12,8 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  routeRules: {
-    '/': { prerender: true }
+  experimental: {
+    viteEnvironmentApi: true
   },
 
   compatibilityDate: '2025-01-15',
