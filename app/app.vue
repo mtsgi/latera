@@ -1,4 +1,30 @@
-<script setup>
+<script setup lang="ts">
+import type { NavigationMenuItem } from '@nuxt/ui'
+
+const route = useRoute()
+
+/** ヘッダーナビゲーションメニュー項目 */
+const items = computed<NavigationMenuItem[]>(() => [
+  {
+    label: '王道モード',
+    to: '/game/classic',
+    icon: 'i-lucide-book-open',
+    active: route.path.startsWith('/game/classic')
+  },
+  {
+    label: 'ローグライク',
+    to: '/game/rogue',
+    icon: 'i-lucide-sparkles',
+    active: route.path.startsWith('/game/rogue')
+  },
+  {
+    label: '探偵AIモード',
+    to: '/game/detective',
+    icon: 'i-lucide-search',
+    active: route.path.startsWith('/game/detective')
+  }
+])
+
 useHead({
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' }
@@ -42,8 +68,18 @@ useSeoMeta({
         </NuxtLink>
       </template>
 
+      <UNavigationMenu :items="items" />
+
       <template #right>
         <UColorModeButton />
+      </template>
+
+      <template #body>
+        <UNavigationMenu
+          :items="items"
+          orientation="vertical"
+          class="-mx-2.5"
+        />
       </template>
     </UHeader>
 
@@ -58,6 +94,14 @@ useSeoMeta({
         <p class="text-sm text-muted">
           Latera — Powered by Prompt API (オンデバイス LLM)
         </p>
+      </template>
+      <template #right>
+        <NuxtLink
+          to="/terms"
+          class="text-sm text-muted hover:text-default transition-colors"
+        >
+          利用規約
+        </NuxtLink>
       </template>
     </UFooter>
   </UApp>
