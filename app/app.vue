@@ -96,12 +96,20 @@ useSeoMeta({
         </p>
       </template>
       <template #right>
-        <NuxtLink
-          to="/terms"
-          class="text-sm text-muted hover:text-default transition-colors"
-        >
-          利用規約
-        </NuxtLink>
+        <div class="flex gap-4">
+          <NuxtLink
+            to="/privacy"
+            class="text-sm text-muted hover:text-default transition-colors"
+          >
+            プライバシーポリシー
+          </NuxtLink>
+          <NuxtLink
+            to="/terms"
+            class="text-sm text-muted hover:text-default transition-colors"
+          >
+            利用規約
+          </NuxtLink>
+        </div>
       </template>
     </UFooter>
   </UApp>

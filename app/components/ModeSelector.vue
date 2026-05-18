@@ -48,10 +48,11 @@ const modes: GameMode[] = [
 <template>
   <div class="modes-grid">
     <NuxtLink
-      v-for="mode in modes"
+      v-for="(mode, index) in modes"
       :key="mode.id"
       :to="mode.path"
       class="mode-card-link"
+      :style="{ animationDelay: `${index * 0.15}s` }"
     >
       <UCard class="mode-card">
         <div class="mode-body">
@@ -100,6 +101,7 @@ const modes: GameMode[] = [
 .mode-card-link {
   text-decoration: none;
   display: block;
+  animation: fadeInUp 0.5s ease both;
 
   &:hover .mode-card {
     transform: translateY(-3px);
@@ -186,5 +188,22 @@ const modes: GameMode[] = [
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--ui-primary);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-card-link {
+    animation: none;
+  }
 }
 </style>
