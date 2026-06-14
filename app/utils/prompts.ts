@@ -1,7 +1,7 @@
 import type { Problem } from '~/data/problems'
 
 /**
- * 出題者AI（王道・ローグライク共通）のシステムプロンプトを生成する
+ * 出題者AI（王道・無限共通）のシステムプロンプトを生成する
  * @param problem 出題する問題（状況文・真相を含む）
  */
 export function buildQuizmasterSystemPrompt(problem: Pick<Problem, 'situation' | 'truth'>): string {

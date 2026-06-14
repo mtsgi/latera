@@ -23,13 +23,13 @@ const modes: GameMode[] = [
     color: 'primary'
   },
   {
-    id: 'rogue',
+    id: 'infinite',
     icon: 'i-lucide-sparkles',
-    title: 'ローグライクモード',
-    subtitle: 'Roguelike',
+    title: '無限モード',
+    subtitle: 'Infinite',
     description: 'AIがその場で問題を生成。毎回違う謎に挑む、無限のパズル体験。',
     badge: '無限',
-    path: '/game/rogue',
+    path: '/game/infinite',
     color: 'secondary'
   },
   {

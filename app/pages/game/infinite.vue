@@ -1,7 +1,7 @@
 <script setup lang="ts">
-useHead({ title: 'ローグライクモード | Latera' })
+useHead({ title: '無限モード | Latera' })
 
-const { status, problem, messages, isSending, error, startGame, sendMessage, revealTruth, reset } = useRogueGame()
+const { status, problem, messages, isSending, error, startGame, sendMessage, revealTruth, reset } = useInfiniteGame()
 const { checkAvailability, modelStatus } = useLanguageModel()
 
 onMounted(async () => {
@@ -45,7 +45,7 @@ onMounted(async () => {
         class="page-icon icon-violet"
       />
       <h1>
-        ローグライクモード
+        無限モード
       </h1>
       <p class="screen-desc mb">
         AIがその場でオリジナル問題を作成します。<br>

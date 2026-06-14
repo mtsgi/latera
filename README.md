@@ -7,7 +7,7 @@
 ### 🐢 王道モード（Classic）
 事前に用意した定番問題集から AI がランダムに出題。プレイヤーが「はい」「いいえ」で質問して真相を当てるオーソドックスなスタイル。
 
-### ✨ ローグライクモード（Roguelike）
+### ✨ 無限モード（Infinite）
 AI がその場でオリジナル問題を生成して出題。毎回違う謎に挑む無限モード。
 
 ### 🔍 探偵AIモード（Detective AI）
@@ -50,7 +50,7 @@ app/
   composables/
     useLanguageModel.ts   # Prompt API ラッパー（シングルトン状態）
     useClassicGame.ts     # 王道モードロジック
-    useRogueGame.ts       # ローグライクモードロジック
+    useInfiniteGame.ts    # 無限モードロジック
     useDetectiveGame.ts   # 探偵AIモードロジック
   data/
     problems.ts           # 定番問題集データ（10問）
@@ -58,7 +58,7 @@ app/
     index.vue             # トップページ（モード選択）
     game/
       classic.vue         # 王道モードページ
-      rogue.vue           # ローグライクモードページ
+      infinite.vue        # 無限モードページ
       detective.vue       # 探偵AIモードページ
 test/
   unit/

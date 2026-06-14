@@ -12,10 +12,10 @@ const items = computed<NavigationMenuItem[]>(() => [
     active: route.path.startsWith('/game/classic')
   },
   {
-    label: 'ローグライク',
-    to: '/game/rogue',
+    label: '無限モード',
+    to: '/game/infinite',
     icon: 'i-lucide-sparkles',
-    active: route.path.startsWith('/game/rogue')
+    active: route.path.startsWith('/game/infinite')
   },
   {
     label: '探偵AIモード',
