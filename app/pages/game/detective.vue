@@ -1,19 +1,42 @@
 <script setup lang="ts">
 useHead({ title: '探偵AIモード | Latera' })
 
-const { status, situation, messages, isSending, error, startGame, sendMessage, reset } = useDetectiveGame()
+const { status, situation, messages, isSending, error, startGame, sendMessage, continueGame, successGame, reset } = useDetectiveGame()
 const { checkAvailability, modelStatus } = useLanguageModel()
 
 const situationInput = ref('')
+const showIncorrectOptions = ref(false)
+const showThoughts = ref(false)
 
 onMounted(async () => {
   await checkAvailability()
+})
+
+watch(status, (newStatus) => {
+  if (newStatus !== 'declared') {
+    showIncorrectOptions.value = false
+  }
 })
 
 function handleStart() {
   if (situationInput.value.trim()) {
     startGame(situationInput.value)
   }
+}
+
+async function handleContinue() {
+  showIncorrectOptions.value = false
+  await continueGame()
+}
+
+function handleGiveUp() {
+  reset()
+  showIncorrectOptions.value = false
+}
+
+async function handleSuccess() {
+  showIncorrectOptions.value = false
+  await successGame()
 }
 
 const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わかりません']
@@ -127,6 +150,14 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
               >
                 あなたの謎
               </UBadge>
+              <div class="toggle-container">
+                <span class="toggle-label">AIの思考を表示</span>
+                <USwitch
+                  v-model="showThoughts"
+                  size="sm"
+                  color="primary"
+                />
+              </div>
             </div>
           </template>
           <p class="situation-quote">
@@ -139,6 +170,8 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
             :messages="messages"
             :disabled="isSending"
             :quick-replies="QUICK_REPLIES"
+            :show-thoughts="showThoughts"
+            :show-good-question-toggle="true"
             placeholder="AI探偵の質問に答える..."
             @send="sendMessage"
           />
@@ -173,7 +206,6 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
           </p>
         </div>
 
-        <!-- 全会話履歴 -->
         <UCard class="situation-card">
           <template #header>
             <div class="card-header-row">
@@ -183,6 +215,14 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
               >
                 あなたの謎
               </UBadge>
+              <div class="toggle-container">
+                <span class="toggle-label">AIの思考を表示</span>
+                <USwitch
+                  v-model="showThoughts"
+                  size="sm"
+                  color="primary"
+                />
+              </div>
             </div>
           </template>
           <p class="situation-quote">
@@ -194,32 +234,147 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
           <GameChat
             :messages="messages"
             :disabled="true"
+            :show-thoughts="showThoughts"
             placeholder=""
           />
         </div>
 
         <UCard class="verdict-card">
           <template #header>
-            <span class="card-label card-label-amber">AI探偵の推理は正しかった？</span>
+            <span class="card-label card-label-amber">
+              {{ showIncorrectOptions ? 'AIの推理は違いました。どうしますか？' : 'AI探偵の推理は正しかった？' }}
+            </span>
+          </template>
+          <div class="verdict-actions">
+            <template v-if="!showIncorrectOptions">
+              <UButton
+                size="lg"
+                color="success"
+                variant="soft"
+                leading-icon="i-lucide-circle-check"
+                @click="handleSuccess"
+              >
+                正解！
+              </UButton>
+              <UButton
+                size="lg"
+                color="error"
+                variant="soft"
+                leading-icon="i-lucide-circle-x"
+                @click="showIncorrectOptions = true"
+              >
+                残念...
+              </UButton>
+            </template>
+            <template v-else>
+              <UButton
+                size="lg"
+                color="primary"
+                variant="soft"
+                leading-icon="i-lucide-message-square-plus"
+                @click="handleContinue"
+              >
+                質問を続けてもらう
+              </UButton>
+              <UButton
+                size="lg"
+                color="neutral"
+                variant="soft"
+                leading-icon="i-lucide-log-out"
+                @click="handleGiveUp"
+              >
+                あきらめる（終了）
+              </UButton>
+              <UButton
+                size="lg"
+                color="neutral"
+                variant="ghost"
+                leading-icon="i-lucide-arrow-left"
+                @click="showIncorrectOptions = false"
+              >
+                戻る
+              </UButton>
+            </template>
+          </div>
+        </UCard>
+      </div>
+    </template>
+
+    <!-- 解決（クリア）状態 -->
+    <template v-else-if="status === 'solved'">
+      <div class="solved-layout animate-fade-in">
+        <div class="solved-header">
+          <UIcon
+            name="i-lucide-party-popper"
+            class="page-icon icon-emerald bounce-animation"
+          />
+          <h2>
+            謎が解明されました！
+          </h2>
+          <p class="screen-muted">
+            AI探偵が見事に真相を解き明かしました。
+          </p>
+        </div>
+
+        <UCard class="situation-card">
+          <template #header>
+            <div class="card-header-row">
+              <UBadge
+                color="success"
+                variant="soft"
+              >
+                解決した謎
+              </UBadge>
+              <div class="toggle-container">
+                <span class="toggle-label">AIの思考を表示</span>
+                <USwitch
+                  v-model="showThoughts"
+                  size="sm"
+                  color="primary"
+                />
+              </div>
+            </div>
+          </template>
+          <p class="situation-quote">
+            "{{ situation }}"
+          </p>
+        </UCard>
+
+        <div class="chat-history-wrapper">
+          <GameChat
+            :messages="messages"
+            :disabled="true"
+            :show-thoughts="showThoughts"
+            placeholder=""
+          />
+        </div>
+
+        <UCard class="verdict-card victory-glow">
+          <template #header>
+            <span class="card-label card-label-emerald">
+              {{ isSending ? 'AI探偵がリアクションを入力中...' : 'ゲームクリア！' }}
+            </span>
           </template>
           <div class="verdict-actions">
             <UButton
               size="lg"
               color="success"
-              variant="soft"
-              leading-icon="i-lucide-circle-check"
+              variant="solid"
+              :disabled="isSending"
+              leading-icon="i-lucide-refresh-cw"
               @click="reset"
             >
-              正解！
+              もう一度遊ぶ
             </UButton>
             <UButton
               size="lg"
-              color="error"
-              variant="soft"
-              leading-icon="i-lucide-circle-x"
-              @click="reset"
+              color="neutral"
+              variant="outline"
+              :disabled="isSending"
+              to="/"
+              leading-icon="i-lucide-home"
             >
-              残念...
+              トップに戻る
             </UButton>
           </div>
         </UCard>
@@ -362,6 +517,19 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.toggle-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toggle-label {
+  font-size: 0.75rem;
+  color: var(--ui-text-muted);
 }
 
 .situation-quote {
@@ -446,6 +614,73 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
 
 .spin {
   animation: spin 1s linear infinite;
+}
+
+.solved-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 1rem;
+}
+
+.solved-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+}
+
+.icon-emerald {
+  color: var(--color-emerald-500);
+}
+
+.card-label-emerald {
+  color: var(--color-emerald-500);
+}
+
+.victory-glow {
+  border: 2px solid #10b981;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(52, 211, 153, 0.12));
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+  animation: victory-pulse 2s infinite ease-in-out;
+}
+
+@keyframes victory-pulse {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+    border-color: rgba(16, 185, 129, 0.8);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+    border-color: rgba(16, 185, 129, 1);
+  }
+}
+
+.bounce-animation {
+  animation: bounce 1.5s infinite ease-in-out;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes spin {

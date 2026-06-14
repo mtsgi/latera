@@ -13,6 +13,12 @@ export interface ChatMessage {
   content: string
   /** ストリーミング中かどうか */
   isStreaming?: boolean
+  /** AIの心の声（推論プロセス） */
+  thoughtProcess?: string
+  /** 真相に気づいた（推理宣言）かどうか */
+  isFinalGuess?: boolean
+  /** いい質問マークがついたかどうか（探偵モード用） */
+  isGoodQuestion?: boolean
 }
 
 /** LanguageModel セッションの簡易型（@types/dom-chromium-ai 未導入時のフォールバック） */

@@ -31,7 +31,7 @@ const { isDownloading, downloadProgress } = useLanguageModel()
                     AI モデルをダウンロード中...
                   </p>
                   <p class="modal-desc">
-                    初回のみ必要です。しばらくお待ちください。
+                    しばらくお待ちください。
                   </p>
                 </div>
 

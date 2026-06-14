@@ -9,7 +9,10 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['test/unit/*.{test,spec}.ts'],
-          environment: 'node'
+          environment: 'node',
+          alias: {
+            '~/': fileURLToPath(new URL('./app/', import.meta.url))
+          }
         }
       },
       await defineVitestProject({
