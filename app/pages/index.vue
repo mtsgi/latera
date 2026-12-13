@@ -22,7 +22,7 @@ useHead({ title: 'Latera（ラテラ）' })
 
       <UPageHero
         title="Latera（ラテラ）"
-        description="組み込みAI「Prompt API」を使った水平思考クイズ。AIと「ウミガメのスープ」を楽しもう！"
+        description="オンデバイスAI「Prompt API」や外部AIエージェントと楽しめる水平思考クイズ。AIと「ウミガメのスープ」を遊ぼう！"
       />
 
       <!-- SVG 波エフェクト -->
@@ -52,7 +52,7 @@ useHead({ title: 'Latera（ラテラ）' })
       <div class="section-content">
         <div class="section-heading">
           <h2>モードを選んでプレイ</h2>
-          <p>遊び方を選んでください。Prompt API 対応ブラウザが必要です。</p>
+          <p>王道・無限・探偵AIモードは Prompt API 対応ブラウザ向け、エージェントモードは Prompt API 不要でスマホでも遊べます。</p>
         </div>
         <ModeSelector />
       </div>
@@ -60,10 +60,16 @@ useHead({ title: 'Latera（ラテラ）' })
 
     <UPageSection>
       <UPageCTA
-        title="Powered by Prompt API"
-        description="オンデバイスのLLMを使用するため、インターネット接続なしでも動作します（初回ダウンロード後）。会話内容はデバイス外に送信されません。"
+        title="オンデバイスAI と 外部AIエージェントの2つの遊び方"
+        description="王道・無限・探偵AIモードはブラウザ組み込みのオンデバイスLLM「Prompt API」で動作し、会話内容はデバイス外に送信されません。Prompt API 非対応のスマートフォン等では、ChatGPT や Muse などの外部AIを出題者にする「エージェントモード」をご利用いただけます（会話の取り扱いは各外部AIサービスに準じます）。"
         variant="subtle"
         :links="[{
+          label: 'エージェントモードを試す',
+          to: '/game/agent',
+          leadingIcon: 'i-lucide-bot',
+          color: 'info',
+          variant: 'soft'
+        }, {
           label: 'Prompt API について',
           to: 'https://developer.chrome.com/docs/ai/prompt-api',
           target: '_blank',

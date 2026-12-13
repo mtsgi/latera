@@ -4,7 +4,6 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@nuxt/ui'
   ],
-  ssr: false,
 
   devtools: {
     enabled: true
@@ -17,6 +16,21 @@ export default defineNuxtConfig({
   },
 
   compatibilityDate: '2025-01-15',
+
+  nitro: {
+    prerender: {
+      routes: [
+        '/',
+        '/game/classic',
+        '/game/infinite',
+        '/game/detective',
+        '/game/agent',
+        '/agent',
+        '/privacy',
+        '/terms'
+      ]
+    }
+  },
 
   eslint: {
     config: {

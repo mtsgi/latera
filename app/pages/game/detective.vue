@@ -57,15 +57,24 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
         Prompt API が利用できません
       </h2>
       <p class="screen-desc">
-        このアプリは Prompt API 対応ブラウザが必要です。
+        このモードは Prompt API 対応ブラウザが必要です。<br>
+        非対応の端末でも、エージェントモードなら ChatGPT などの外部AIと遊べます。
       </p>
-      <UButton
-        to="/"
-        class="back-btn"
-        variant="outline"
-      >
-        トップへ戻る
-      </UButton>
+      <div class="unavailable-actions back-btn">
+        <UButton
+          to="/game/agent"
+          color="info"
+          leading-icon="i-lucide-bot"
+        >
+          エージェントモードで遊ぶ（Prompt API不要）
+        </UButton>
+        <UButton
+          to="/"
+          variant="outline"
+        >
+          トップへ戻る
+        </UButton>
+      </div>
     </div>
 
     <!-- アイドル：状況文入力フォーム -->
@@ -439,6 +448,13 @@ const QUICK_REPLIES = ['はい', 'いいえ', '関係ありません', 'わか�
 
 .back-btn {
   margin-top: 0.75rem;
+}
+
+.unavailable-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .idle-layout {
