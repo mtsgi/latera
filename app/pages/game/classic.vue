@@ -24,15 +24,24 @@ onMounted(async () => {
         Prompt API が利用できません
       </h2>
       <p class="screen-desc">
-        このアプリは Prompt API 対応ブラウザが必要です。<br>
+        このモードは Prompt API 対応ブラウザが必要です。<br>
+        非対応の端末でも、エージェントモードなら ChatGPT などの外部AIと遊べます。
       </p>
-      <UButton
-        to="/"
-        class="back-btn"
-        variant="outline"
-      >
-        トップへ戻る
-      </UButton>
+      <div class="button-group back-btn">
+        <UButton
+          to="/game/agent"
+          color="info"
+          leading-icon="i-lucide-bot"
+        >
+          エージェントモードで遊ぶ（Prompt API不要）
+        </UButton>
+        <UButton
+          to="/"
+          variant="outline"
+        >
+          トップへ戻る
+        </UButton>
+      </div>
     </div>
 
     <!-- アイドル -->

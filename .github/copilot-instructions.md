@@ -2,26 +2,29 @@
 
 ## プロジェクト概要
 
-**Latera（ラテラ）** — Prompt API (オンデバイス LLM) を使ったウミガメのスープ（水平思考クイズ）アプリ。
+**Latera（ラテラ）** — Prompt API (オンデバイス LLM) および外部 AI エージェントに対応したウミガメのスープ（水平思考クイズ）アプリ。
 
-- **フレームワーク**: Nuxt 4 + Vue 3 + TypeScript
+- **フレームワーク**: Nuxt 4 + Vue 3 + TypeScript（SSG 静的生成）
 - **UI**: Nuxt UI v4（Tailwind CSS ベース）
-- **AI API**: Prompt API（`window.LanguageModel`）— オンデバイス LLM
+- **AI API**: Prompt API（`window.LanguageModel`）— オンデバイス LLM（既存 3 モード）／外部 AI エージェント（エージェントモード）
 - **テスト**: Vitest（unit: node 環境 / nuxt: happy-dom 環境）
 
 ## ゲームモード
 
 | モード | ファイル | 説明 |
 |---|---|---|
-| 王道モード | `app/pages/game/classic.vue` | 定番問題集からランダム出題 |
-| ローグライクモード | `app/pages/game/rogue.vue` | AIがその場で問題生成 |
-| 探偵AIモード | `app/pages/game/detective.vue` | ユーザーが状況文を入力、AIが推理 |
+| 王道モード | `app/pages/game/classic.vue` | 定番問題集からランダム出題（Prompt API） |
+| 無限モード | `app/pages/game/infinite.vue` | AIがその場で問題生成（Prompt API） |
+| 探偵AIモード | `app/pages/game/detective.vue` | ユーザーが状況文を入力、AIが推理（Prompt API） |
+| エージェントモード | `app/pages/game/agent.vue` / `app/pages/agent.vue` | ChatGPT・Muse 等の外部 AI が出題（Prompt API 不要） |
 
 ## 主要ファイル
 
-- `app/data/problems.ts` — `Problem` 型・`problems[]`・`getRandomProblem()`
+- `app/data/problems.ts` — `Problem` 型・`problems[]`・`getRandomProblem(excludeId?)`
+- `app/utils/prompts.ts` — 出題者・探偵・エージェントモード用プロンプト／ルール／`/agent` URL 生成
+- `app/layouts/default.vue` / `app/layouts/agent.vue` — 通常レイアウトと `/agent` 専用ミニマルレイアウト
 - `app/composables/useLanguageModel.ts` — Prompt API ラッパー、モデルダウンロード状態（**モジュールレベルシングルトン**）
-- `app/composables/useClassicGame.ts` / `useRogueGame.ts` / `useDetectiveGame.ts` — ゲームロジック
+- `app/composables/useClassicGame.ts` / `useInfiniteGame.ts` / `useDetectiveGame.ts` — オンデバイス AI モードのゲームロジック
 - `app/components/ModelDownloadModal.vue` — ダウンロード進捗モーダル（`<Teleport to="body">`）
 - `app/components/GameChat.vue` — チャットUI（ストリーミングカーソルアニメーション付き）
 - `app/components/ModeSelector.vue` — トップページのモード選択カード
@@ -73,8 +76,8 @@ Prompt API の `promptStreaming()` は **累積テキストではなく差分テ
 | Composable | 状態型 | 遷移 |
 |---|---|---|
 | useClassicGame | `ClassicGameStatus` | `idle → loading → playing → solved` |
-| useRogueGame | `RogueGameStatus` | `idle → generating → loading → playing → solved` |
-| useDetectiveGame | `DetectiveGameStatus` | `idle → loading → playing → declared` |
+| useInfiniteGame | `InfiniteGameStatus` | `idle → generating → loading → playing → solved` |
+| useDetectiveGame | `DetectiveGameStatus` | `idle → loading → playing → declared → solved` |
 
 ## 基本方針
 

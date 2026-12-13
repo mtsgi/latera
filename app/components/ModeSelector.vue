@@ -8,7 +8,7 @@ interface GameMode {
   description: string
   badge?: string
   path: string
-  color: 'primary' | 'secondary' | 'warning'
+  color: 'primary' | 'secondary' | 'warning' | 'info'
 }
 
 const modes: GameMode[] = [
@@ -41,6 +41,16 @@ const modes: GameMode[] = [
     badge: '逆転',
     path: '/game/detective',
     color: 'warning'
+  },
+  {
+    id: 'agent',
+    icon: 'i-lucide-bot',
+    title: 'エージェントモード',
+    subtitle: 'Agent Mode',
+    description: 'ChatGPT や Muse などの外部AIを出題者にして遊ぶモード。Prompt API 不要でスマホでも楽しめます。',
+    badge: 'Prompt API不要',
+    path: '/game/agent',
+    color: 'info'
   }
 ]
 </script>
@@ -65,6 +75,7 @@ const modes: GameMode[] = [
             </div>
             <UBadge
               v-if="mode.badge"
+              :color="mode.color"
               variant="soft"
               size="sm"
             >{{ mode.badge }}</UBadge>
@@ -149,6 +160,11 @@ const modes: GameMode[] = [
   &.icon-warning {
     background-color: color-mix(in srgb, var(--color-amber-500, #f59e0b) 15%, transparent);
     color: var(--color-amber-500, #f59e0b);
+  }
+
+  &.icon-info {
+    background-color: color-mix(in srgb, var(--color-sky-500, #0ea5e9) 15%, transparent);
+    color: var(--color-sky-500, #0ea5e9);
   }
 }
 

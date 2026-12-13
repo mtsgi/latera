@@ -55,4 +55,28 @@ describe('getRandomProblem()', () => {
       expect(result.id).toBeGreaterThanOrEqual(1)
     }
   })
+
+  it('excludeId を指定した場合、同じ問題IDを返さない', () => {
+    for (const current of problems) {
+      for (let i = 0; i < 20; i++) {
+        const next = getRandomProblem(current.id)
+        expect(next.id).not.toBe(current.id)
+      }
+    }
+  })
+
+  it('問題が1問しかない場合は excludeId が一致してもその1問を返す', () => {
+    const singleList: Problem[] = [problems[0]!]
+    const result = getRandomProblem(problems[0]!.id, singleList)
+    expect(result).toEqual(problems[0])
+  })
+
+  it('存在しない excludeId を指定した場合でも有効な問題を返す', () => {
+    const result = getRandomProblem(9999)
+    expect(problems.some(p => p.id === result.id)).toBe(true)
+  })
+
+  it('問題リストが空の場合はエラーを投げる', () => {
+    expect(() => getRandomProblem(undefined, [])).toThrow('問題リストが空です')
+  })
 })

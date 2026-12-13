@@ -1,10 +1,32 @@
 import type { Problem } from '~/data/problems'
 
+/** 出題者AI（王道・無限共通）の基本ルール一覧 */
+export const COMMON_QUIZMASTER_RULES = [
+  'プレイヤーの質問に「はい」「いいえ」「関係ありません」のいずれかで端的に答えてください',
+  '真相を直接ヒントとして伝えないでください',
+  'プレイヤーが真相をほぼ正確に言い当てたら「正解です！その通りです！」と伝え、真相全体を説明してください',
+  'すべての回答は日本語で行ってください'
+] as const
+
+/** 外部AIエージェント向け（/agent 表示用）の出題者ルール一覧 */
+export const AGENT_QUIZMASTER_RULES = [
+  '取得した問題の状況文のみをプレイヤーに提示してください。',
+  'プレイ中は真相を直接公開したり、ネタバレにつながるヒントを出したりしないでください。',
+  'プレイヤーの質問には、原則として「はい」「いいえ」「関係ありません」のいずれかで回答してください。',
+  '真相に矛盾する回答や、真相に含まれない設定の追加を避けてください。',
+  'プレイヤーが真相を言い当てたら正解と判定してください。',
+  '正解またはギブアップ時に真相を公開し、わかりやすく解説してください。',
+  'プレイヤーにエージェント専用ページの閲覧を促さないでください。',
+  '専用ページを取得できなかった場合は、Lateraの問題を取得できなかった旨をプレイヤーに伝えてください。問題を捏造してLateraの問題として出題しないでください。'
+] as const
+
 /**
  * 出題者AI（王道・無限共通）のシステムプロンプトを生成する
  * @param problem 出題する問題（状況文・真相を含む）
  */
 export function buildQuizmasterSystemPrompt(problem: Pick<Problem, 'situation' | 'truth'>): string {
+  const rulesText = COMMON_QUIZMASTER_RULES.map(rule => `- ${rule}`).join('\n')
+
   return `あなたはウミガメのスープ（水平思考クイズ）の出題者AIです。
 
 【問題の状況】
@@ -14,10 +36,42 @@ ${problem.situation}
 ${problem.truth}
 
 【ルール】
-- プレイヤーの質問に「はい」「いいえ」「関係ありません」のいずれかで端的に答えてください
-- 真相を直接ヒントとして伝えないでください
-- プレイヤーが真相をほぼ正確に言い当てたら「正解です！その通りです！」と伝え、真相全体を説明してください
-- すべての回答は日本語で行ってください`
+${rulesText}`
+}
+
+/**
+ * 配信環境のオリジンとベースパスを考慮して AI エージェント専用ページ（/agent）の URL を生成する
+ * @param origin ページのオリジン（例: "http://localhost:3000" または "https://mtsgi.github.io"）
+ * @param baseURL Nuxt の app.baseURL（例: "/" または "/latera/"）
+ */
+export function buildAgentPageUrl(origin: string, baseURL = '/'): string {
+  const normalizedOrigin = origin.trim().replace(/\/+$/, '')
+  const trimmedBase = baseURL.trim().replace(/^\/+|\/+$/g, '')
+  const normalizedBase = trimmedBase ? `/${trimmedBase}/` : '/'
+
+  return `${normalizedOrigin}${normalizedBase}agent`
+}
+
+/**
+ * プレイヤーが外部 AI エージェント（ChatGPT・Muse 等）へ貼り付ける出題依頼プロンプトを生成する
+ * @param agentPageUrl AI エージェント専用ページ（/agent）の完全 URL
+ */
+export function buildAgentRequestPrompt(agentPageUrl: string): string {
+  return `あなたはウミガメのスープ（水平思考クイズ）の出題者です。
+以下の Latera の AI エージェント専用ページをブラウザで開き、掲載されている問題データ（問題ID・タイトル・状況文・真相）と出題者向けルールを読み取って、私に出題してください。
+
+【AIエージェント専用ページ URL】
+${agentPageUrl}
+
+【進行ルール】
+- 取得した問題の「状況文」だけを私に提示してゲームを始めてください（タイトルや真相は最初に見せないでください）。
+- プレイ中は真相を直接公開したり、ネタバレになるヒントを出したりしないでください。
+- 私の質問には原則「はい」「いいえ」「関係ありません」のいずれかで回答し、真相に矛盾する回答や設定の追加を避けてください。
+- 私が真相を言い当てたら正解と判定し、正解時またはギブアップ時に真相を公開してください。
+- 私に専用ページの閲覧を促さないでください。
+- 別の問題を求められた場合は、専用ページ内の「別の問題を取得する」ボタンを押して新しい問題を取得してください。
+- 専用ページを開けなかった・読み取れなかった場合は、Lateraの問題を取得できなかった旨を正直に伝えてください。問題を自作・捏造してLateraの問題として出題しないでください。
+- すべてのやり取りは日本語で行ってください。`
 }
 
 /**

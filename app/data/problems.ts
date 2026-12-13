@@ -76,8 +76,21 @@ export const problems: Problem[] = [
 
 /**
  * 問題リストからランダムに1問選択して返す
+ * @param excludeId 除外する問題ID（現在表示中の問題の連続表示を避ける場合に指定）
+ * @param list 選択対象の問題リスト（省略時は定番問題リスト）
  */
-export function getRandomProblem(): Problem {
-  const index = Math.floor(Math.random() * problems.length)
-  return problems[index]!
+export function getRandomProblem(excludeId?: number, list: readonly Problem[] = problems): Problem {
+  if (list.length === 0) {
+    throw new Error('問題リストが空です')
+  }
+  if (list.length === 1) {
+    return list[0]!
+  }
+
+  const candidates = excludeId === undefined
+    ? list
+    : list.filter(problem => problem.id !== excludeId)
+  const pool = candidates.length > 0 ? candidates : list
+  const index = Math.floor(Math.random() * pool.length)
+  return pool[index]!
 }
