@@ -98,4 +98,5 @@ test/
     detectiveParser.test.ts
   nuxt/
     agentPages.test.ts     # エージェントモード関連ページの統合テスト
+    gameChat.test.ts       # GameChat コンポーネント回帰テスト
 ```

@@ -191,6 +191,8 @@ const selectedMode = ref<AgentMode>('classic')
 const origin = ref('')
 const copyStatus = ref<'idle' | 'copied' | 'failed'>('idle')
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null
+let copyRequestId = 0
+let isUnmounted = false
 
 /** 現在選択中のモード表示設定 */
 const activeModeConfig = computed(() => AGENT_MODE_CONFIGS[selectedMode.value])
@@ -204,6 +206,14 @@ const agentPageUrl = computed(() => buildAgentPageUrl(origin.value, runtimeConfi
 /** 外部 AI エージェントへ貼り付ける依頼プロンプト */
 const requestPrompt = computed(() => buildAgentRequestPrompt(agentPageUrl.value, selectedMode.value))
 
+/** コピー状態の自動リセットタイマーを解除する */
+function clearCopyResetTimer() {
+  if (copyResetTimer) {
+    clearTimeout(copyResetTimer)
+    copyResetTimer = null
+  }
+}
+
 /** タブ変更時に選択中モードを更新する */
 function handleModeChange(value: string | number) {
   if (value === 'classic' || value === 'infinite' || value === 'detective') {
@@ -212,22 +222,19 @@ function handleModeChange(value: string | number) {
 }
 
 watch(selectedMode, () => {
-  if (copyResetTimer) {
-    clearTimeout(copyResetTimer)
-    copyResetTimer = null
-  }
+  copyRequestId += 1
+  clearCopyResetTimer()
   copyStatus.value = 'idle'
-})
+}, { flush: 'sync' })
 
 onMounted(() => {
   origin.value = window.location.origin
 })
 
 onUnmounted(() => {
-  if (copyResetTimer) {
-    clearTimeout(copyResetTimer)
-    copyResetTimer = null
-  }
+  isUnmounted = true
+  copyRequestId += 1
+  clearCopyResetTimer()
 })
 
 /**
@@ -260,29 +267,37 @@ function fallbackCopyText(text: string): boolean {
 async function copyPrompt() {
   if (!isUrlReady.value) return
 
-  if (copyResetTimer) {
-    clearTimeout(copyResetTimer)
-    copyResetTimer = null
-  }
+  const targetPrompt = requestPrompt.value
+  const targetMode = selectedMode.value
+  const requestId = ++copyRequestId
+  clearCopyResetTimer()
+
+  /** このコピー処理が最新かつ有効であるかを判定する */
+  const isCurrentRequest = () => !isUnmounted && requestId === copyRequestId && selectedMode.value === targetMode
 
   let succeeded = false
 
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     try {
-      await navigator.clipboard.writeText(requestPrompt.value)
+      await navigator.clipboard.writeText(targetPrompt)
       succeeded = true
     } catch {
       succeeded = false
     }
   }
 
+  if (!isCurrentRequest()) return
+
   if (!succeeded) {
-    succeeded = fallbackCopyText(requestPrompt.value)
+    succeeded = fallbackCopyText(targetPrompt)
   }
+
+  if (!isCurrentRequest()) return
 
   if (succeeded) {
     copyStatus.value = 'copied'
     copyResetTimer = setTimeout(() => {
+      if (!isCurrentRequest()) return
       copyStatus.value = 'idle'
       copyResetTimer = null
     }, 2500)

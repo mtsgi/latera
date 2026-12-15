@@ -111,6 +111,186 @@ describe('エージェントモード ページ統合テスト', () => {
         expect(agentLinks).toHaveLength(0)
       }
     })
+
+    it('非同期コピー処理中にモードを切り替えた場合、古いコピー成功で新モードの状態を上書きしない', async () => {
+      let resolveCopy!: () => void
+      const writeTextMock = vi.fn().mockImplementation(() => new Promise<void>((resolve) => {
+        resolveCopy = resolve
+      }))
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: writeTextMock },
+        configurable: true
+      })
+
+      const wrapper = await mountSuspended(GameAgentPage)
+      const classicPrompt = wrapper.get('[data-testid="prompt-preview"]').text()
+
+      // 王道モードでコピー開始（Promise はまだ未解決）
+      await wrapper.get('[data-testid="copy-prompt-button"]').trigger('click')
+      expect(writeTextMock).toHaveBeenCalledWith(classicPrompt)
+
+      // 完了前に無限モードへ切り替え
+      await selectModeTab(wrapper, '無限')
+      expect(wrapper.get('[data-testid="copy-prompt-button"]').text()).toContain('プロンプトをコピー')
+      expect(wrapper.get('[data-testid="copy-prompt-button"]').text()).not.toContain('コピーしました')
+
+      // 古いコピー処理が後から成功しても、無限モードのコピー状態を上書きしない
+      resolveCopy()
+      await Promise.resolve()
+      await nextTick()
+
+      expect(wrapper.get('[data-testid="copy-prompt-button"]').text()).toContain('プロンプトをコピー')
+      expect(wrapper.get('[data-testid="copy-prompt-button"]').text()).not.toContain('コピーしました')
+    })
+
+    it('非同期コピー処理中にモードを切り替えた場合、古いコピー失敗でフォールバックやエラー表示を実行しない', async () => {
+      let rejectCopy!: (reason?: unknown) => void
+      const writeTextMock = vi.fn().mockImplementation(() => new Promise<void>((_, reject) => {
+        rejectCopy = reject
+      }))
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: writeTextMock },
+        configurable: true
+      })
+
+      const originalExecCommand = document.execCommand
+      const execCommandMock = vi.fn().mockReturnValue(false)
+      document.execCommand = execCommandMock
+
+      try {
+        const wrapper = await mountSuspended(GameAgentPage)
+
+        // 王道モードでコピー開始（Promise はまだ未解決）
+        await wrapper.get('[data-testid="copy-prompt-button"]').trigger('click')
+        expect(writeTextMock).toHaveBeenCalledTimes(1)
+
+        // 完了前に探偵AIモードへ切り替え
+        await selectModeTab(wrapper, '探偵AI')
+
+        // 古いコピー処理が後から失敗しても、フォールバック実行・エラー表示を行わない
+        rejectCopy(new Error('Clipboard unavailable'))
+        await Promise.resolve()
+        await Promise.resolve()
+        await nextTick()
+
+        expect(execCommandMock).not.toHaveBeenCalled()
+        expect(wrapper.text()).not.toContain('自動コピーに失敗しました')
+        expect(wrapper.get('[data-testid="copy-prompt-button"]').text()).toContain('プロンプトをコピー')
+      } finally {
+        document.execCommand = originalExecCommand
+      }
+    })
+
+    it('連続コピー実行時に古いコピー失敗が新しいコピー成功状態を上書きしない', async () => {
+      let rejectFirst!: (reason?: unknown) => void
+      let resolveSecond!: () => void
+      const writeTextMock = vi.fn()
+        .mockImplementationOnce(() => new Promise<void>((_, reject) => {
+          rejectFirst = reject
+        }))
+        .mockImplementationOnce(() => new Promise<void>((resolve) => {
+          resolveSecond = resolve
+        }))
+
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: writeTextMock },
+        configurable: true
+      })
+
+      const originalExecCommand = document.execCommand
+      const execCommandMock = vi.fn().mockReturnValue(false)
+      document.execCommand = execCommandMock
+
+      try {
+        const wrapper = await mountSuspended(GameAgentPage)
+        const copyButton = wrapper.get('[data-testid="copy-prompt-button"]')
+
+        // 1回目（遅延失敗）と2回目（先に成功）を連続実行
+        await copyButton.trigger('click')
+        await copyButton.trigger('click')
+        expect(writeTextMock).toHaveBeenCalledTimes(2)
+
+        resolveSecond()
+        await Promise.resolve()
+        await nextTick()
+        expect(copyButton.text()).toContain('プロンプトをコピーしました！')
+
+        // 1回目が後から失敗しても2回目の成功状態を維持する
+        rejectFirst(new Error('Stale copy failed'))
+        await Promise.resolve()
+        await Promise.resolve()
+        await nextTick()
+
+        expect(execCommandMock).not.toHaveBeenCalled()
+        expect(copyButton.text()).toContain('プロンプトをコピーしました！')
+        expect(wrapper.text()).not.toContain('自動コピーに失敗しました')
+      } finally {
+        document.execCommand = originalExecCommand
+      }
+    })
+
+    it('非同期コピー処理中にアンマウントされてもフォールバックやタイマーを実行しない', async () => {
+      let rejectCopy!: (reason?: unknown) => void
+      const writeTextMock = vi.fn().mockImplementation(() => new Promise<void>((_, reject) => {
+        rejectCopy = reject
+      }))
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: writeTextMock },
+        configurable: true
+      })
+
+      const originalExecCommand = document.execCommand
+      const execCommandMock = vi.fn().mockReturnValue(true)
+      document.execCommand = execCommandMock
+
+      try {
+        const wrapper = await mountSuspended(GameAgentPage)
+        await wrapper.get('[data-testid="copy-prompt-button"]').trigger('click')
+
+        wrapper.unmount()
+
+        rejectCopy(new Error('Clipboard rejected after unmount'))
+        await Promise.resolve()
+        await Promise.resolve()
+        await nextTick()
+
+        expect(execCommandMock).not.toHaveBeenCalled()
+      } finally {
+        document.execCommand = originalExecCommand
+      }
+    })
+
+    it('Clipboard API 失敗時のフォールバックでコピー開始時のプロンプト文字列が使用される', async () => {
+      const writeTextMock = vi.fn().mockRejectedValue(new Error('Clipboard denied'))
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: writeTextMock },
+        configurable: true
+      })
+
+      let copiedTextareaValue = ''
+      const originalExecCommand = document.execCommand
+      document.execCommand = vi.fn().mockImplementation(() => {
+        const textarea = document.body.querySelector('textarea[readonly]') as HTMLTextAreaElement | null
+        copiedTextareaValue = textarea?.value ?? ''
+        return true
+      })
+
+      try {
+        const wrapper = await mountSuspended(GameAgentPage)
+        await selectModeTab(wrapper, '無限')
+        const expectedPrompt = wrapper.get('[data-testid="prompt-preview"]').text()
+
+        await wrapper.get('[data-testid="copy-prompt-button"]').trigger('click')
+        await Promise.resolve()
+        await nextTick()
+
+        expect(writeTextMock).toHaveBeenCalledWith(expectedPrompt)
+        expect(copiedTextareaValue).toBe(expectedPrompt)
+        expect(wrapper.get('[data-testid="copy-prompt-button"]').text()).toContain('プロンプトをコピーしました！')
+      } finally {
+        document.execCommand = originalExecCommand
+      }
+    })
   })
 
   describe('/agent（王道モード専用ページ）', () => {

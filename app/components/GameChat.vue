@@ -33,12 +33,45 @@ const scrollEl = ref<HTMLElement>()
 
 const isGoodQuestionActive = ref(false)
 
+/** Web Speech API の認識結果イベント型 */
+interface SpeechRecognitionResultEventLike {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>
+}
+
+/** Web Speech API のエラーイベント型 */
+interface SpeechRecognitionErrorEventLike {
+  error: string
+}
+
+/** Web Speech API のインスタンス型 */
+interface SpeechRecognitionInstance {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  onresult: ((event: SpeechRecognitionResultEventLike) => void) | null
+  onend: (() => void) | null
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null
+  start: () => void
+  stop: () => void
+  abort: () => void
+}
+
+/** Web Speech API のコンストラクタ型 */
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance
+
+/** Web Speech API 対応ブラウザの Window 拡張型 */
+interface WindowWithSpeechRecognition extends Window {
+  SpeechRecognition?: SpeechRecognitionConstructor
+  webkitSpeechRecognition?: SpeechRecognitionConstructor
+}
+
 const isSpeechSupported = ref(false)
 const isRecording = ref(false)
-let recognition: any = null
+let recognition: SpeechRecognitionInstance | null = null
 
 onMounted(() => {
-  const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+  const speechWindow = window as WindowWithSpeechRecognition
+  const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition
   if (SpeechRecognition) {
     isSpeechSupported.value = true
     recognition = new SpeechRecognition()
@@ -46,8 +79,9 @@ onMounted(() => {
     recognition.interimResults = false
     recognition.lang = 'ja-JP'
 
-    recognition.onresult = (event: any) => {
-      const result = event.results[event.results.length - 1][0].transcript
+    recognition.onresult = (event: SpeechRecognitionResultEventLike) => {
+      const lastResult = event.results[event.results.length - 1]
+      const result = lastResult?.[0]?.transcript
       if (result) {
         inputText.value = (inputText.value + ' ' + result).trim()
       }
@@ -57,7 +91,7 @@ onMounted(() => {
       isRecording.value = false
     }
 
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
       console.error('Speech recognition error:', event.error)
       isRecording.value = false
     }
@@ -68,7 +102,7 @@ onUnmounted(() => {
   if (recognition) {
     try {
       recognition.abort()
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }
@@ -401,7 +435,7 @@ watch(
     background-color: var(--ui-bg-elevated);
     border: 1px dashed #a78bfa;
     border-radius: 50%;
-    
+
     .dark & {
       border-color: #8b5cf6;
     }
@@ -424,7 +458,7 @@ watch(
   color: #d97706;
   font-size: 0.8rem;
   margin-bottom: 0.25rem;
-  
+
   .dark & {
     color: #fbbf24;
   }
@@ -440,7 +474,7 @@ watch(
   background-color: rgba(245, 158, 11, 0.08);
   padding: 0.1rem 0.4rem;
   border-radius: 0.25rem;
-  
+
   .dark & {
     color: #fbbf24;
     background-color: rgba(245, 158, 11, 0.15);

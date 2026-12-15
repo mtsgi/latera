@@ -9,17 +9,17 @@ export type DetectiveGameStatus = 'idle' | 'loading' | 'playing' | 'declared' | 
 const GUESSER_SCHEMA = {
   type: 'object',
   properties: {
-    thought_process: { 
-      type: 'string', 
-      description: 'AIの推論プロセスや心の声（例：「殺人の可能性は低そうだ。次は職業を絞り込んでみよう。」）（50〜100字）' 
+    thought_process: {
+      type: 'string',
+      description: 'AIの推論プロセスや心の声（例：「殺人の可能性は低そうだ。次は職業を絞り込んでみよう。」）（50〜100字）'
     },
-    question: { 
-      type: 'string', 
-      description: 'ユーザーへの質問。必ず「はい」「いいえ」「関係ありません」で答えられるクローズド・クエスチョンにすること。（1文のみ）' 
+    question: {
+      type: 'string',
+      description: 'ユーザーへの質問。必ず「はい」「いいえ」「関係ありません」で答えられるクローズド・クエスチョンにすること。（1文のみ）'
     },
-    is_final_guess: { 
-      type: 'boolean', 
-      description: '真相が完全に分かったと確信した場合のみ true にする。それ以外は false。' 
+    is_final_guess: {
+      type: 'boolean',
+      description: '真相が完全に分かったと確信した場合のみ true にする。それ以外は false。'
     }
   },
   required: ['thought_process', 'question', 'is_final_guess'],
