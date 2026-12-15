@@ -16,13 +16,13 @@
 | 王道モード | `app/pages/game/classic.vue` | 定番問題集からランダム出題（Prompt API） |
 | 無限モード | `app/pages/game/infinite.vue` | AIがその場で問題生成（Prompt API） |
 | 探偵AIモード | `app/pages/game/detective.vue` | ユーザーが状況文を入力、AIが推理（Prompt API） |
-| エージェントモード | `app/pages/game/agent.vue` / `app/pages/agent.vue` | ChatGPT・Muse 等の外部 AI が出題（Prompt API 不要） |
+| エージェントモード | `app/pages/game/agent.vue` / `app/pages/agent/{index,infinite,detective}.vue` | ChatGPT・Muse 等の外部 AI で王道・無限・探偵AIの 3 種類すべてを遊べる（Prompt API 不要） |
 
 ## 主要ファイル
 
 - `app/data/problems.ts` — `Problem` 型・`problems[]`・`getRandomProblem(excludeId?)`
-- `app/utils/prompts.ts` — 出題者・探偵・エージェントモード用プロンプト／ルール／`/agent` URL 生成
-- `app/layouts/default.vue` / `app/layouts/agent.vue` — 通常レイアウトと `/agent` 専用ミニマルレイアウト
+- `app/utils/prompts.ts` — 出題者・無限・探偵・エージェントモード（3 種類）用プロンプト／ルール／専用ページ URL 生成
+- `app/layouts/default.vue` / `app/layouts/agent.vue` — 通常レイアウトと `/agent*` 専用ミニマルレイアウト
 - `app/composables/useLanguageModel.ts` — Prompt API ラッパー、モデルダウンロード状態（**モジュールレベルシングルトン**）
 - `app/composables/useClassicGame.ts` / `useInfiniteGame.ts` / `useDetectiveGame.ts` — オンデバイス AI モードのゲームロジック
 - `app/components/ModelDownloadModal.vue` — ダウンロード進捗モーダル（`<Teleport to="body">`）

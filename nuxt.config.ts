@@ -26,6 +26,8 @@ export default defineNuxtConfig({
         '/game/detective',
         '/game/agent',
         '/agent',
+        '/agent/infinite',
+        '/agent/detective',
         '/privacy',
         '/terms'
       ]

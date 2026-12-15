@@ -52,7 +52,7 @@ useHead({ title: 'Latera（ラテラ）' })
       <div class="section-content">
         <div class="section-heading">
           <h2>モードを選んでプレイ</h2>
-          <p>王道・無限・探偵AIモードは Prompt API 対応ブラウザ向け、エージェントモードは Prompt API 不要でスマホでも遊べます。</p>
+          <p>王道・無限・探偵AIモードは Prompt API 対応ブラウザ向け、エージェントモードは Prompt API 不要でスマホでも3種類すべての遊び方を楽しめます。</p>
         </div>
         <ModeSelector />
       </div>
@@ -61,7 +61,7 @@ useHead({ title: 'Latera（ラテラ）' })
     <UPageSection>
       <UPageCTA
         title="オンデバイスAI と 外部AIエージェントの2つの遊び方"
-        description="王道・無限・探偵AIモードはブラウザ組み込みのオンデバイスLLM「Prompt API」で動作し、会話内容はデバイス外に送信されません。Prompt API 非対応のスマートフォン等では、ChatGPT や Muse などの外部AIを出題者にする「エージェントモード」をご利用いただけます（会話の取り扱いは各外部AIサービスに準じます）。"
+        description="王道・無限・探偵AIモードはブラウザ組み込みのオンデバイスLLM「Prompt API」で動作し、会話内容はデバイス外に送信されません。Prompt API 非対応のスマートフォン等では、ChatGPT や Muse などの外部AIと王道・無限・探偵AIの3種類すべてを遊べる「エージェントモード」をご利用いただけます（会話の取り扱いは各外部AIサービスに準じます）。"
         variant="subtle"
         :links="[{
           label: 'エージェントモードを試す',
