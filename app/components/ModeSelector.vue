@@ -47,7 +47,7 @@ const modes: GameMode[] = [
     icon: 'i-lucide-bot',
     title: 'エージェントモード',
     subtitle: 'Agent Mode',
-    description: 'ChatGPT や Muse などの外部AIを出題者にして遊ぶモード。Prompt API 不要でスマホでも楽しめます。',
+    description: 'ChatGPT や Muse などの外部AIで王道・無限・探偵AIの3種類すべてを遊べるモード。Prompt API 不要でスマホでも楽しめます。',
     badge: 'Prompt API不要',
     path: '/game/agent',
     color: 'info'

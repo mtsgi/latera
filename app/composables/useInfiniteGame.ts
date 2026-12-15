@@ -1,7 +1,7 @@
 import { ref, readonly, onUnmounted } from 'vue'
 import type { LMSession, ChatMessage } from '~/composables/useLanguageModel'
 import type { Problem } from '~/data/problems'
-import { buildQuizmasterSystemPrompt } from '~/utils/prompts'
+import { buildInfiniteProblemGenerationPrompt, buildQuizmasterSystemPrompt } from '~/utils/prompts'
 
 /** 無限モードのゲーム状態 */
 export type InfiniteGameStatus = 'idle' | 'generating' | 'loading' | 'playing' | 'solved'
@@ -17,22 +17,6 @@ const PROBLEM_SCHEMA = {
   required: ['title', 'situation', 'truth'],
   additionalProperties: false
 }
-
-const PROBLEM_GENERATION_PROMPT = `あなたは天才的な水平思考クイズ（ウミガメのスープ）の作家です。
-以下の【条件】と【良問の例】を深く理解し、それらと同等のクオリティを持つ「新しいオリジナルの問題」を1問考えてください。
-
-【条件】
-- 状況文：客観的な事実のみを1〜3文で簡潔に書く。情報量は極力少なくする。
-- 真相：物理的トリックではなく、「日常の盲点」「特定の職業」「勘違い」などを突いた合理的な理由にする。
-- 整合性：状況文と真相の間に、論理的な矛盾や破綻が絶対にないようにする。
-- 禁止事項：殺人、密室、犯罪、SF、超能力、言葉遊び（ダジャレ）。
-- 表現の注意：真相の文章で「プレイヤーの固定観念が～」といったクイズの構造に関する解説は一切しないこと。物語の事実（誰がなぜそうしたのか）だけを記載する。
-
-【良問の例】
-例1:
-title: 水と銃
-situation: 男はレストランに入り「水を一杯ください」と言った。店員は銃を取り出して男に突きつけた。男は「ありがとう」と言って店を出た。なぜ？
-truth: 男はひどい「しゃっくり」を止めるために水を頼んだ。店員はそれに気づき、男を驚かせてしゃっくりを止めるために銃（おもちゃ）を突きつけた。しゃっくりが止まった男は感謝して店を出た。`
 
 /**
  * 無限モード composable
@@ -66,7 +50,7 @@ export function useInfiniteGame() {
       let generatedProblem: Problem
 
       try {
-        const raw = await genSession.prompt(PROBLEM_GENERATION_PROMPT, {
+        const raw = await genSession.prompt(buildInfiniteProblemGenerationPrompt(), {
           responseConstraint: PROBLEM_SCHEMA
         })
         const parsed = JSON.parse(raw) as { title: string, situation: string, truth: string }
